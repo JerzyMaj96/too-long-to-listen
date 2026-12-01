@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 500MB
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: upload-service
+              uri: ${UPLOAD_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/too-long-to-listen/api/v1/upload/**
+            - id: transcript-service
+              uri: ${TRANSCRIPT_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/too-long-to-listen/api/v1/transcripts/**
+            - id: summary-service
+              uri: ${SUMMARY_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/too-long-to-listen/api/v1/summaries/**
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
