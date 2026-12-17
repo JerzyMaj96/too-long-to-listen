@@ -10,6 +10,11 @@ spring:
     multipart:
       max-file-size: 200MB
       max-request-size: 500MB
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/too-long-to-listen}
 
 app:
   allowed-extensions: .mp3,.m4a,.wav,.aac,.ogg,.flac,.opus,.wma,.mp4,.mov,.mkv,.webm,.avi

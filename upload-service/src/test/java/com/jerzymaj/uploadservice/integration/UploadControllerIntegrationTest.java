@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.file.Path;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,7 +42,8 @@ public class UploadControllerIntegrationTest {
         MockMultipartFile file = new MockMultipartFile("file", "test.mp3", "audio/mpeg", "audio".getBytes());
 
         mockMvc.perform(multipart(url)
-                        .file(file))
+                        .file(file)
+                        .with(jwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("File uploaded successfully"));
     }
@@ -51,9 +53,20 @@ public class UploadControllerIntegrationTest {
 
         MockMultipartFile file = new MockMultipartFile("file", "test.exe", "audio/mpeg", "audio".getBytes());
 
-        mockMvc.perform(multipart("/too-long-to-listen/api/v1/upload")
-                        .file(file))
+        mockMvc.perform(multipart(url)
+                        .file(file)
+                        .with(jwt()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.description").value("File type not allowed"));
+    }
+
+    @Test
+    public void shouldReturn401_WhenNoToken() throws Exception {
+
+        MockMultipartFile file = new MockMultipartFile("file", "test.mp3", "audio/mpeg", "audio".getBytes());
+
+        mockMvc.perform(multipart(url)
+                        .file(file))
+                .andExpect(status().isUnauthorized());
     }
 }
